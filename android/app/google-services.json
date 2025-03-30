@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "279604591049",
+    "firebase_url": "https://rgpv-ify-35398-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "rgpv-ify-35398",
+    "storage_bucket": "rgpv-ify-35398.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:279604591049:android:e0be154179862196975018",
+        "android_client_info": {
+          "package_name": "com.example.rgpv_ify"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBFYC4fEY9JNrdg5NqQRPN9r5aZr9BuDZY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
