@@ -277,7 +277,8 @@ class PDFScreen extends StatefulWidget {
 }
 
 class _PDFScreenState extends State<PDFScreen> with WidgetsBindingObserver {
-  final Completer<PDFViewController> _controller = Completer<PDFViewController>();
+  final Completer<PDFViewController> _controller =
+      Completer<PDFViewController>();
   int? pages = 0;
   int? currentPage = 0;
   bool isReady = false;
@@ -518,324 +519,324 @@ class _PDFScreenState extends State<PDFScreen> with WidgetsBindingObserver {
     );
   }
 }
-  final Completer<PDFViewController> _controller =
-      Completer<PDFViewController>();
-  int? pages = 0;
-  int? currentPage = 0;
-  bool isReady = false;
-  String errorMessage = '';
 
-  String remotePDFpath = "";
+final Completer<PDFViewController> _controller = Completer<PDFViewController>();
+int? pages = 0;
+int? currentPage = 0;
+bool isReady = false;
+String errorMessage = '';
 
-  @override
-  void initState() {
-    super.initState();
-    print(widget.url!);
-    createFileOfPdfUrl().then((f) {
-      setState(() {
-        remotePDFpath = f.path;
-      });
+String remotePDFpath = "";
+
+@override
+void initState() {
+  super.initState();
+  print(widget.url!);
+  createFileOfPdfUrl().then((f) {
+    setState(() {
+      remotePDFpath = f.path;
     });
+  });
+}
+
+Future<File> createFileOfPdfUrl() async {
+  Completer<File> completer = Completer();
+  print("Start download file from internet!");
+  try {
+    final url = widget.url!;
+    final filename = url.substring(url.lastIndexOf("/") + 1);
+    var request = await HttpClient().getUrl(Uri.parse(url));
+    var response = await request.close();
+    var bytes = await consolidateHttpClientResponseBytes(response);
+    var dir = await getApplicationDocumentsDirectory();
+    print("Download files");
+    print("${dir.path}/$filename");
+    File file = File("${dir.path}/$filename");
+
+    await file.writeAsBytes(bytes, flush: true);
+    completer.complete(file);
+  } catch (e) {
+    throw Exception('Error parsing asset file!');
   }
+  return completer.future;
+}
 
-  Future<File> createFileOfPdfUrl() async {
-    Completer<File> completer = Completer();
-    print("Start download file from internet!");
-    try {
-      final url = widget.url!;
-      final filename = url.substring(url.lastIndexOf("/") + 1);
-      var request = await HttpClient().getUrl(Uri.parse(url));
-      var response = await request.close();
-      var bytes = await consolidateHttpClientResponseBytes(response);
-      var dir = await getApplicationDocumentsDirectory();
-      print("Download files");
-      print("${dir.path}/$filename");
-      File file = File("${dir.path}/$filename");
+Future<int?> _showEnterPageDialog(BuildContext context) async {
+  final _formKey = GlobalKey<FormState>();
+  final _pageController = TextEditingController();
 
-      await file.writeAsBytes(bytes, flush: true);
-      completer.complete(file);
-    } catch (e) {
-      throw Exception('Error parsing asset file!');
-    }
-    return completer.future;
-  }
-
-  Future<int?> _showEnterPageDialog(BuildContext context) async {
-    final _formKey = GlobalKey<FormState>();
-    final _pageController = TextEditingController();
-
-    return showDialog<int>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text("Enter page number"),
-          content: Form(
-            key: _formKey,
-            child: TextFormField(
-              keyboardType: TextInputType.number,
-              controller: _pageController,
-              decoration: InputDecoration(labelText: "Page number"),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return "Please enter a page number";
-                }
-                final pageNumber = int.tryParse(value);
-                if (pageNumber == null) {
-                  return "Invalid page number";
-                }
-                return null;
-              },
-            ),
-          ),
-          actions: [
-            TextButton(
-              child: Text("Cancel"),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-            ElevatedButton(
-              child: Text("Go"),
-              onPressed: () {
-                if (_formKey.currentState!.validate()) {
-                  Navigator.of(context).pop(int.parse(_pageController.text));
-                }
-              },
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  int _currentResultIndex = 0;
-  List<SearchResult> _searchResults = [];
-
-  var height, width;
-
-  @override
-  Widget build(BuildContext context) {
-    height = MediaQuery.of(context).size.height;
-    width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          // FutureBuilder<PDFViewController>(
-          //   future: _controller.future,
-          //   builder: (context, AsyncSnapshot<PDFViewController> snapshot) {
-          //     if (snapshot.hasData) {
-          //       return FloatingActionButton.extended(
-          //         label: Text("Go to page"),
-          //         onPressed: () async {
-          //           final pageNumber = await _showEnterPageDialog(context);
-          //           if (pageNumber != null) {
-          //             await snapshot.data!.setPage(pageNumber);
-          //           }
-          //         },
-          //       );
-          //     }
-          //     return Container();
-          //   },
-          // ),
-          GestureDetector(
-            onTap: () {
-              Navigator.of(context).push(MaterialPageRoute(
-                  // builder: (context) => PdfDekha(pdfurl: data['url'])));
-                  builder: (context) => ChatScreen()));
+  return showDialog<int>(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text("Enter page number"),
+        content: Form(
+          key: _formKey,
+          child: TextFormField(
+            keyboardType: TextInputType.number,
+            controller: _pageController,
+            decoration: InputDecoration(labelText: "Page number"),
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return "Please enter a page number";
+              }
+              final pageNumber = int.tryParse(value);
+              if (pageNumber == null) {
+                return "Invalid page number";
+              }
+              return null;
             },
-            child: Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Container(
-                height: height *
-                    0.07, // Adjust the height to make the image smaller
-                width:
-                    height * 0.07, // Adjust the width to make the image smaller
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: BorderRadius.circular(35),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.shade300,
-                      spreadRadius: 5,
-                      blurRadius: 7,
-                    )
-                  ],
-                ),
-                clipBehavior: Clip.none,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Image.asset(
-                    'assets/gemini.png',
-                    height: height * 0.05, // Set a smaller height for the image
-                    width: height * 0.05,
-                    // height: 10,
-                    fit: BoxFit.cover,
-                  ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            child: Text("Cancel"),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          ElevatedButton(
+            child: Text("Go"),
+            onPressed: () {
+              if (_formKey.currentState!.validate()) {
+                Navigator.of(context).pop(int.parse(_pageController.text));
+              }
+            },
+          ),
+        ],
+      );
+    },
+  );
+}
+
+int _currentResultIndex = 0;
+List<SearchResult> _searchResults = [];
+
+var height, width;
+
+@override
+Widget build(BuildContext context) {
+  height = MediaQuery.of(context).size.height;
+  width = MediaQuery.of(context).size.width;
+  return Scaffold(
+    floatingActionButton: Column(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        // FutureBuilder<PDFViewController>(
+        //   future: _controller.future,
+        //   builder: (context, AsyncSnapshot<PDFViewController> snapshot) {
+        //     if (snapshot.hasData) {
+        //       return FloatingActionButton.extended(
+        //         label: Text("Go to page"),
+        //         onPressed: () async {
+        //           final pageNumber = await _showEnterPageDialog(context);
+        //           if (pageNumber != null) {
+        //             await snapshot.data!.setPage(pageNumber);
+        //           }
+        //         },
+        //       );
+        //     }
+        //     return Container();
+        //   },
+        // ),
+        GestureDetector(
+          onTap: () {
+            Navigator.of(context).push(MaterialPageRoute(
+                // builder: (context) => PdfDekha(pdfurl: data['url'])));
+                builder: (context) => ChatScreen()));
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Container(
+              height:
+                  height * 0.07, // Adjust the height to make the image smaller
+              width:
+                  height * 0.07, // Adjust the width to make the image smaller
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primary,
+                borderRadius: BorderRadius.circular(35),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.shade300,
+                    spreadRadius: 5,
+                    blurRadius: 7,
+                  )
+                ],
+              ),
+              clipBehavior: Clip.none,
+              child: Align(
+                alignment: Alignment.center,
+                child: Image.asset(
+                  'assets/gemini.png',
+                  height: height * 0.05, // Set a smaller height for the image
+                  width: height * 0.05,
+                  // height: 10,
+                  fit: BoxFit.cover,
                 ),
               ),
             ),
           ),
-        ],
+        ),
+      ],
+    ),
+    appBar: AppBar(
+      leading: GestureDetector(
+        child: Icon(
+          Icons.arrow_back_ios_new,
+          color: Provider.of<ThemeProvider>(context).themeData == lightMode
+              ? Colors.grey[200]
+              : null,
+        ),
+        onTap: () {
+          Navigator.pop(context);
+        },
       ),
-      appBar: AppBar(
-        leading: GestureDetector(
-          child: Icon(
-            Icons.arrow_back_ios_new,
-            color: Provider.of<ThemeProvider>(context).themeData == lightMode
-                ? Colors.grey[200]
-                : null,
-          ),
-          onTap: () {
-            Navigator.pop(context);
+      actions: [
+        // IconButton(
+        //   icon: Icon(Icons.search),
+        //   onPressed: () async {
+        //     final searchText = _searchController.text;
+        //     if (searchText.isNotEmpty) {
+        //       final pdfViewController = await _controller.future;
+        //       final results = await pdfViewController.searchText(searchText);
+        //       setState(() {
+        //         _searchResults = results;
+        //         _currentResultIndex = 0;
+        //       });
+        //       if (results.isNotEmpty) {
+        //         final firstResult = results.first;
+        //         await pdfViewController.setPage(firstResult.page);
+        //         await pdfViewController.(firstResult.offset);
+        //       } else {
+        //         ScaffoldMessenger.of(context).showSnackBar(
+        //           SnackBar(content: Text('No results found')),
+        //         );
+        //       }
+        //     }
+        //   },
+        // ),
+        // IconButton(
+        //   icon: Icon(Icons.navigate_next),
+        //   onPressed: () async {
+        //     if (_searchResults.isNotEmpty && _currentResultIndex < _searchResults.length - 1) {
+        //       final pdfViewController = await _controller.future;
+        //       setState(() {
+        //         _currentResultIndex++;
+        //       });
+        //       final nextResult = _searchResults[_currentResultIndex];
+        //       await pdfViewController.setPage(nextResult.page);
+        //       await pdfViewController.scrollToOffset(nextResult.offset);
+        //     }
+        //   },
+        // ),
+        // IconButton(
+        //   icon: Icon(Icons.navigate_before),
+        //   onPressed: () async {
+        //     if (_searchResults.isNotEmpty && _currentResultIndex > 0) {
+        //       final pdfViewController = await _controller.future;
+        //       setState(() {
+        //         _currentResultIndex--;
+        //       });
+        //       final previousResult = _searchResults[_currentResultIndex];
+        //       await pdfViewController.setPage(previousResult.page);
+        //       await pdfViewController.scrollToOffset(previousResult.offset);
+        //     }
+        //   },
+        // ),
+        FutureBuilder<PDFViewController>(
+          future: _controller.future,
+          builder: (context, AsyncSnapshot<PDFViewController> snapshot) {
+            if (snapshot.hasData) {
+              return TextButton(
+                child: Text("Go to"),
+                onPressed: () async {
+                  final pageNumber = await _showEnterPageDialog(context);
+                  if (pageNumber != null) {
+                    await snapshot.data!.setPage(pageNumber);
+                  }
+                },
+              );
+            }
+            return Container();
           },
         ),
-        actions: [
-          // IconButton(
-          //   icon: Icon(Icons.search),
-          //   onPressed: () async {
-          //     final searchText = _searchController.text;
-          //     if (searchText.isNotEmpty) {
-          //       final pdfViewController = await _controller.future;
-          //       final results = await pdfViewController.searchText(searchText);
-          //       setState(() {
-          //         _searchResults = results;
-          //         _currentResultIndex = 0;
-          //       });
-          //       if (results.isNotEmpty) {
-          //         final firstResult = results.first;
-          //         await pdfViewController.setPage(firstResult.page);
-          //         await pdfViewController.(firstResult.offset);
-          //       } else {
-          //         ScaffoldMessenger.of(context).showSnackBar(
-          //           SnackBar(content: Text('No results found')),
-          //         );
-          //       }
-          //     }
-          //   },
-          // ),
-          // IconButton(
-          //   icon: Icon(Icons.navigate_next),
-          //   onPressed: () async {
-          //     if (_searchResults.isNotEmpty && _currentResultIndex < _searchResults.length - 1) {
-          //       final pdfViewController = await _controller.future;
-          //       setState(() {
-          //         _currentResultIndex++;
-          //       });
-          //       final nextResult = _searchResults[_currentResultIndex];
-          //       await pdfViewController.setPage(nextResult.page);
-          //       await pdfViewController.scrollToOffset(nextResult.offset);
-          //     }
-          //   },
-          // ),
-          // IconButton(
-          //   icon: Icon(Icons.navigate_before),
-          //   onPressed: () async {
-          //     if (_searchResults.isNotEmpty && _currentResultIndex > 0) {
-          //       final pdfViewController = await _controller.future;
-          //       setState(() {
-          //         _currentResultIndex--;
-          //       });
-          //       final previousResult = _searchResults[_currentResultIndex];
-          //       await pdfViewController.setPage(previousResult.page);
-          //       await pdfViewController.scrollToOffset(previousResult.offset);
-          //     }
-          //   },
-          // ),
-          FutureBuilder<PDFViewController>(
-            future: _controller.future,
-            builder: (context, AsyncSnapshot<PDFViewController> snapshot) {
-              if (snapshot.hasData) {
-                return TextButton(
-                  child: Text("Go to"),
-                  onPressed: () async {
-                    final pageNumber = await _showEnterPageDialog(context);
-                    if (pageNumber != null) {
-                      await snapshot.data!.setPage(pageNumber);
-                    }
-                  },
-                );
-              }
-              return Container();
-            },
-          ),
-        ],
-        toolbarHeight: height * 0.1,
-        backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
-        title: Text(
-          widget.unit!,
-          style: TextStyle(
-            fontSize: width * 0.06,
-            fontWeight: FontWeight.bold,
-            color: Colors.white,
-            fontFamily: 'Google Sans',
-            // // fontFamily: 'Quicksand',
-            // fontFamily: 'Exo2',
-          ),
+      ],
+      toolbarHeight: height * 0.1,
+      backgroundColor: Theme.of(context).appBarTheme.backgroundColor,
+      title: Text(
+        widget.unit!,
+        style: TextStyle(
+          fontSize: width * 0.06,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+          fontFamily: 'Google Sans',
+          // // fontFamily: 'Quicksand',
+          // fontFamily: 'Exo2',
         ),
-        centerTitle: true,
       ),
-      body: Stack(
-        children: [
-          remotePDFpath.isNotEmpty
-              ? PDFView(
-                  filePath: remotePDFpath,
-                  nightMode:
-                      Provider.of<ThemeProvider>(context).themeData == darkMode,
-                  enableSwipe: true,
-                  swipeHorizontal: false,
-                  autoSpacing: false,
-                  pageFling: true,
-                  pageSnap: true,
-                  defaultPage: currentPage!,
-                  fitPolicy: FitPolicy.BOTH,
-                  preventLinkNavigation: false,
-                  onRender: (_pages) {
-                    setState(() {
-                      pages = _pages;
-                      isReady = true;
-                    });
-                  },
-                  onError: (error) {
-                    setState(() {
-                      errorMessage = error.toString();
-                    });
-                    print(error.toString());
-                  },
-                  onPageError: (page, error) {
-                    setState(() {
-                      errorMessage = '$page: ${error.toString()}';
-                    });
-                    print('$page: ${error.toString()}');
-                  },
-                  onViewCreated: (PDFViewController pdfViewController) {
-                    _controller.complete(pdfViewController);
-                  },
-                  onLinkHandler: (String? uri) {
-                    print('goto uri: $uri');
-                  },
-                  onPageChanged: (int? page, int? total) {
-                    print('page change: $page/$total');
-                    setState(() {
-                      currentPage = page;
-                    });
-                  },
-                )
-              : Center(child: CircularProgressIndicator()),
-          errorMessage.isEmpty
-              ? !isReady
-                  ? const Center(
-                      child: CircularProgressIndicator(),
-                    )
-                  : Container()
-              : Center(
-                  child: Text(errorMessage),
-                )
-        ],
-      ),
-    );
-  }
+      centerTitle: true,
+    ),
+    body: Stack(
+      children: [
+        remotePDFpath.isNotEmpty
+            ? PDFView(
+                filePath: remotePDFpath,
+                nightMode:
+                    Provider.of<ThemeProvider>(context).themeData == darkMode,
+                enableSwipe: true,
+                swipeHorizontal: false,
+                autoSpacing: false,
+                pageFling: true,
+                pageSnap: true,
+                defaultPage: currentPage!,
+                fitPolicy: FitPolicy.BOTH,
+                preventLinkNavigation: false,
+                onRender: (_pages) {
+                  setState(() {
+                    pages = _pages;
+                    isReady = true;
+                  });
+                },
+                onError: (error) {
+                  setState(() {
+                    errorMessage = error.toString();
+                  });
+                  print(error.toString());
+                },
+                onPageError: (page, error) {
+                  setState(() {
+                    errorMessage = '$page: ${error.toString()}';
+                  });
+                  print('$page: ${error.toString()}');
+                },
+                onViewCreated: (PDFViewController pdfViewController) {
+                  _controller.complete(pdfViewController);
+                },
+                onLinkHandler: (String? uri) {
+                  print('goto uri: $uri');
+                },
+                onPageChanged: (int? page, int? total) {
+                  print('page change: $page/$total');
+                  setState(() {
+                    currentPage = page;
+                  });
+                },
+              )
+            : Center(child: CircularProgressIndicator()),
+        errorMessage.isEmpty
+            ? !isReady
+                ? const Center(
+                    child: CircularProgressIndicator(),
+                  )
+                : Container()
+            : Center(
+                child: Text(errorMessage),
+              )
+      ],
+    ),
+  );
 }
+
 
 // class PdfDekha extends StatefulWidget {
 //   final String pdfurl;
