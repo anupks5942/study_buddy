@@ -55,7 +55,7 @@ dependencies:
   provider: ^6.1.2
   validation_textformfield: ^2.2.5
   share_plus: ^8.0.2
-  flutter_dotenv: ^5.2.1
+  flutter_dotenv: ^6.0.0
   
 dev_dependencies:
   flutter_test:
